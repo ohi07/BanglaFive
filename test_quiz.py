@@ -72,3 +72,13 @@ class QuizTests(unittest.TestCase):
                 "quiz.play", return_value=4), patch("quiz.record") as save:
             quiz.main()
             save.assert_not_called()
+
+    def test_invalid_answer_feedback(self):
+        words = load_words()
+        items = list(questions(words, random.Random(11)))
+        picks = ["x"] + ["ABCDEF"[choices.index(words[word])] for word, choices in items]
+        with patch("quiz.questions", return_value=items), patch(
+                "builtins.input", side_effect=picks), patch(
+                "sys.stdout", new_callable=io.StringIO) as out:
+            self.assertEqual(play(words), 5)
+        self.assertIn("Invalid choice. Please enter a letter from A to D.", out.getvalue())
