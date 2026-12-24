@@ -59,6 +59,7 @@ def play(words, level="normal", reverse=False):
             pick = input(f"Choose {letters[0]}-{letters[-1]}: ").strip().upper()
             if pick in list(letters):
                 break
+            print(f"Invalid choice. Please enter a letter from {letters[0]} to {letters[-1]}.")
         if choices[letters.index(pick)] == words[word]:
             print("Correct!")
         else:
