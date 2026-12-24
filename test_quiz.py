@@ -1,0 +1,37 @@
+import io
+import random
+import unittest
+from unittest.mock import patch
+
+from quiz import load_words, play, questions
+
+
+class QuizTests(unittest.TestCase):
+    def test_round(self):
+        words = load_words()
+        for seed in range(50):
+            items = list(questions(words, random.Random(seed)))
+            self.assertEqual(len(items), 5)
+            self.assertEqual(len({word for word, _ in items}), 5)
+            for word, choices in items:
+                self.assertEqual(len(set(choices)), 4)
+                self.assertEqual(choices.count(words[word]), 1)
+
+    def test_bad_rows(self):
+        for row in ["cat", "cat,", "cat,dog,bird", "cat,ONE", "one,cat"]:
+            with patch("pathlib.Path.open", return_value=io.StringIO(
+                    "bangla,english\none,one\n" + row)):
+                with self.assertRaisesRegex(ValueError, "line 3"):
+                    load_words()
+
+    def test_scoring_and_retry(self):
+        words = load_words()
+        items = list(questions(words, random.Random(7)))
+        picks = ["abcd"[choices.index(words[word])] for word, choices in items]
+        picks[-1] = "a" if picks[-1] != "a" else "b"
+        with patch("quiz.questions", return_value=items), patch(
+                "builtins.input", side_effect=["", "ab"] + picks), patch(
+                "sys.stdout", new_callable=io.StringIO) as out:
+            play(words)
+        self.assertIn("Score: 4/5", out.getvalue())
+        self.assertIn("Review:\n  " + items[-1][0], out.getvalue())
