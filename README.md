@@ -1,6 +1,6 @@
 # BanglaFive
 
-Match five Bangla words to their English meanings. Each round draws five different words, shuffles four choices per question and ends with a review of missed words.
+Match five Bangla words to their English meanings. Each round draws five different words, shuffles the choices per question and ends with a review of missed words.
 
 ## Play
 
@@ -20,7 +20,7 @@ On Windows you can also run `py -3 quiz.py`. On macOS or Linux use `python3 quiz
   B. cat
   C. flower
   D. river
-Choose A, B, C or D: b
+Choose A-D: b
 Correct!
 ```
 
@@ -31,3 +31,16 @@ Edit [words.csv](words.csv) and append one Bangla word and its English meaning p
 Open a pull request against `main`. Include a short note about any regional meanings that might affect the answer.
 
 Run `python -m unittest -v` to check the vocabulary, question choices and scoring.
+
+## Round options
+
+Easy gives two choices per question, normal (default) gives four, and hard gives six. Use reverse mode to see an English prompt and choose the Bangla word.
+
+```sh
+python quiz.py --level easy
+python quiz.py --reverse --level hard
+python quiz.py --history
+python quiz.py --no-save
+```
+
+Completed rounds append the local time, difficulty, direction and score to `scores.csv` beside the script. Git ignores this file. Delete it to clear history, or use `--no-save` to skip recording a round.

@@ -1,3 +1,6 @@
+import tempfile
+from pathlib import Path
+import quiz
 import io
 import random
 import unittest
@@ -35,3 +38,37 @@ class QuizTests(unittest.TestCase):
             play(words)
         self.assertIn("Score: 4/5", out.getvalue())
         self.assertIn("Review:\n  " + items[-1][0], out.getvalue())
+
+    def test_levels_and_directions(self):
+        words = load_words()
+        for level, count in [("easy", 2), ("normal", 4), ("hard", 6)]:
+            for reverse in (False, True):
+                deck = {v: k for k, v in words.items()} if reverse else words
+                items = list(questions(deck, random.Random(10), level=level))
+                picks = []
+                for word, choices in items:
+                    self.assertEqual(len(set(choices)), count)
+                    picks.append("ABCDEF"[choices.index(deck[word])])
+                with patch("quiz.questions", return_value=items) as draw, patch(
+                        "builtins.input", side_effect=picks), patch("sys.stdout", io.StringIO()):
+                    self.assertEqual(play(words, level, reverse), 5)
+                    draw.assert_called_once_with(deck, level=level)
+
+    def test_history(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "scores.csv"
+            with patch("sys.stdout", new_callable=io.StringIO) as out:
+                quiz.show_history(path)
+                quiz.record(path, "easy", False, 3)
+                quiz.record(path, "hard", True, 5)
+                quiz.show_history(path)
+            self.assertIn("No saved rounds", out.getvalue())
+            self.assertIn("easy  BN-EN  3/5", out.getvalue())
+            self.assertIn("hard  EN-BN  5/5", out.getvalue())
+            self.assertEqual(len(path.read_text().splitlines()), 3)
+
+    def test_no_save(self):
+        with patch("sys.argv", ["quiz.py", "--no-save"]), patch(
+                "quiz.play", return_value=4), patch("quiz.record") as save:
+            quiz.main()
+            save.assert_not_called()
