@@ -28,6 +28,8 @@ Correct!
 
 Edit [words.csv](words.csv) and append one Bangla word and its English meaning per line, separated by a comma. Keep the header and save as UTF-8. Choose distinct words and meanings so each question has one clear answer.
 
+Tip: In Windows Notepad, choose UTF-8 as the encoding when saving `words.csv` to prevent garbled Bangla characters.
+
 Open a pull request against `main`. Include a short note about any regional meanings that might affect the answer.
 
 Run `python -m unittest -v` to check the vocabulary, question choices and scoring.
