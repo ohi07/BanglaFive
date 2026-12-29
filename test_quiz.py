@@ -82,3 +82,30 @@ class QuizTests(unittest.TestCase):
                 "sys.stdout", new_callable=io.StringIO) as out:
             self.assertEqual(play(words), 5)
         self.assertIn("Invalid choice. Please enter a letter from A to D.", out.getvalue())
+
+    def test_utf8_bom_and_quoted_meaning(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "words.csv"
+            path.write_text(
+                'bangla,english\nবই,book\nকলম,pen\nমাছ,fish\n'
+                'আকাশ,sky\nফুল,"flower, blossom"\n',
+                encoding="utf-8-sig",
+            )
+            words = load_words(path)
+            self.assertEqual(len(words), 5)
+            self.assertEqual(words["ফুল"], "flower, blossom")
+
+    def test_equivalent_bangla_spellings_rejected(self):
+        import unicodedata
+        word = "বিড়াল"
+        equivalent = unicodedata.normalize("NFC", word)
+        alternate = equivalent.replace("\u09a1\u09bc", "\u09dc")
+        self.assertNotEqual(equivalent, alternate)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "words.csv"
+            path.write_text(
+                f"bangla,english\n{equivalent},cat\n{alternate},feline\n",
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "Duplicate.*line 3"):
+                load_words(path)
