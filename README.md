@@ -46,3 +46,10 @@ python quiz.py --no-save
 ```
 
 Completed rounds append the local time, difficulty, direction and score to `scores.csv` beside the script. Git ignores this file. Delete it to clear history, or use `--no-save` to skip recording a round.
+
+## Quiz tips
+
+- Start with Easy mode when learning unfamiliar words.
+- Progress to Normal and Hard mode as your vocabulary improves.
+- Use reverse mode to practise recalling Bengali words.
+- Review your score history to track your progress.
